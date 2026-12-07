@@ -94,11 +94,24 @@ case "help": {
             break;
           }
 
-          default: {
-            await sock.sendMessage(jid, {
-              text: "❌ Unknown command. Type .menu"
-            }, { quoted: msg });
-          }
+          
+default: {
+  const handled = await handleGroupCommand(
+    sock,
+    msg,
+    command,
+    args
+  );
+
+  if (!handled) {
+    await sock.sendMessage(jid, {
+      text: "❌ Unknown command. Type .menu"
+    }, { quoted: msg });
+  }
+
+  break;
+}
+
         }
       } catch (error) {
         console.error("Command error:", error);
