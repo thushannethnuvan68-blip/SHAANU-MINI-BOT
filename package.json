@@ -1,0 +1,15 @@
+
+{
+  "name": "venom-mini-bot",
+  "version": "1.0.0",
+  "description": "VENOM MINI WHATSAPP BOT",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "latest",
+    "pino": "latest"
+  }
+}
