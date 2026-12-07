@@ -69,8 +69,15 @@ async function startBot() {
 
       try {
         switch (command) {
-          case "menu":
-          case "help": {
+          
+case "menu":
+case "help": {
+  await sock.sendMessage(jid, {
+    text: getMenu()
+  }, { quoted: msg });
+  break;
+}
+
             const menu = `
 ╔════════════════════╗
        🐍 ${BOT_NAME}
