@@ -78,57 +78,6 @@ case "help": {
   break;
 }
 
-            const menu = `
-╔════════════════════╗
-       🐍 ${BOT_NAME}
-╚════════════════════╝
-
-👑 GROUP MANAGER
-➤ .kick
-➤ .add
-➤ .promote
-➤ .demote
-➤ .mute
-➤ .unmute
-➤ .tagall
-➤ .hidetag
-➤ .antilink on/off
-➤ .antibadword on/off
-➤ .grouplink
-➤ .warning
-
-🛡️ PROTECTION
-➤ .gapprove on/off
-➤ .antidelete on/off
-➤ .protection on/off
-
-📥 DOWNLOAD
-➤ .song <name>
-➤ .video <name>
-➤ .tiktok <link>
-➤ .fb <link>
-➤ .insta <link>
-
-📱 STATUS
-➤ .savestatus
-➤ .statusdownload
-
-⚙️ BOT INFO
-➤ .ping
-➤ .alive
-➤ .owner
-
-━━━━━━━━━━━━━━━━━━
-       POWERED BY
-       ${BOT_NAME}
-━━━━━━━━━━━━━━━━━━
-`;
-            await sock.sendMessage(jid, {
-              text: menu
-            }, { quoted: msg });
-            break;
-          }
-
           case "ping": {
             await sock.sendMessage(jid, {
               text: "🏓 VENOM MINI BOT is responding!"
