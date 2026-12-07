@@ -1,4 +1,6 @@
 
+import { handleGroupCommand } from "./commands/group.js";
+
 import { getMenu } from "./commands/menu.js";
 
 import makeWASocket, {
