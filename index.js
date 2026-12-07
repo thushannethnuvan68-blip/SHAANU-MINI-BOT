@@ -1,4 +1,6 @@
 
+import { getMenu } from "./commands/menu.js";
+
 import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason
