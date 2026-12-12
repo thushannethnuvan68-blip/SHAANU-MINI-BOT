@@ -2,7 +2,7 @@
 export function getMenu() {
   return `
 ╭━━━━━━━━━━━━━━━━━━╮
-      🐍 VENOM MINI BOT
+      🐍 SHAANU MINI BOT
 ╰━━━━━━━━━━━━━━━━━━╯
 
 👑 GROUP MANAGER
@@ -42,7 +42,7 @@ export function getMenu() {
 ➤ .owner
 
 ╭━━━━━━━━━━━━━━━━━━╮
-       VENOM MINI BOT
+       SHAANU MINI BOT
 ╰━━━━━━━━━━━━━━━━━━╯
 `;
 }
