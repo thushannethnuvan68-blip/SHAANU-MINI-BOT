@@ -1,6 +1,6 @@
 
 export const config = {
-  botName: "VENOM MINI BOT",
+  botName: "SHAANU MINI BOT",
   prefix: ".",
   ownerNumber: "94754072466",
   version: "1.0.0",
