@@ -9,6 +9,19 @@ export async function handleGroupCommand(
 
   if (!jid?.endsWith("@g.us")) {
     return false;
+  }  const supportedCommands = new Set([
+    "tagall",
+    "hidetag",
+    "grouplink",
+    "kick",
+    "promote",
+    "demote",
+    "mute",
+    "unmute"
+  ]);
+
+  if (!supportedCommands.has(command)) {
+    return false;
   }
 
   const metadata = await sock.groupMetadata(jid);
