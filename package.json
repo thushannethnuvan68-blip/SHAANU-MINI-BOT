@@ -1,8 +1,7 @@
-
 {
-  "name": "venom-mini-bot",
+  "name": "shaanu-mini-bot",
   "version": "1.0.0",
-  "description": "VENOM MINI WHATSAPP BOT",
+  "description": "SHAANU MINI WHATSAPP BOT",
   "type": "module",
   "main": "index.js",
   "scripts": {
