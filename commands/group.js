@@ -9,7 +9,9 @@ export async function handleGroupCommand(
 
   if (!jid?.endsWith("@g.us")) {
     return false;
-  }  const supportedCommands = new Set([
+  }
+
+  const supportedCommands = new Set([
     "tagall",
     "hidetag",
     "grouplink",
@@ -26,21 +28,28 @@ export async function handleGroupCommand(
 
   const metadata = await sock.groupMetadata(jid);
 
-  const sender = msg.key.participant;
-  const botJid = sock.user.id.split(":")[0] + "@s.whatsapp.net";
+  const normalizeJid = (id = "") =>
+    id.split(":")[0].split("@")[0];
+
+  const sender = msg.key.participant || msg.key.remoteJid;
+  const botId = normalizeJid(sock.user.id);
 
   const senderInfo = metadata.participants.find(
-    p => p.id === sender
+    p => normalizeJid(p.id) === normalizeJid(sender)
   );
 
   const botInfo = metadata.participants.find(
-    p => p.id.split(":")[0] === botJid.split("@")[0]
+    p => normalizeJid(p.id) === botId
   );
 
-  if (!["admin", "superadmin"].includes(senderInfo?.admin)) {
+  const isAdmin = p =>
+    ["admin", "superadmin"].includes(p?.admin);
+
+  if (!isAdmin(senderInfo)) {
     await sock.sendMessage(jid, {
       text: "❌ Admins only!"
     }, { quoted: msg });
+
     return true;
   }
 
@@ -65,10 +74,11 @@ export async function handleGroupCommand(
     }
 
     case "grouplink": {
-      if (!["admin", "superadmin"].includes(botInfo?.admin)) {
+      if (!isAdmin(botInfo)) {
         await sock.sendMessage(jid, {
           text: "❌ Bot must be an admin."
-        });
+        }, { quoted: msg });
+
         return true;
       }
 
@@ -87,14 +97,36 @@ export async function handleGroupCommand(
       if (!target) {
         await sock.sendMessage(jid, {
           text: `❌ Usage: .${command} @user`
-        });
+        }, { quoted: msg });
+
         return true;
       }
 
-      if (!["admin", "superadmin"].includes(botInfo?.admin)) {
+      if (!isAdmin(botInfo)) {
         await sock.sendMessage(jid, {
           text: "❌ Make the bot an admin first."
-        });
+        }, { quoted: msg });
+
+        return true;
+      }
+
+      const targetInfo = metadata.participants.find(
+        p => normalizeJid(p.id) === normalizeJid(target)
+      );
+
+      if (!targetInfo) {
+        await sock.sendMessage(jid, {
+          text: "❌ User not found in this group."
+        }, { quoted: msg });
+
+        return true;
+      }
+
+      if (targetInfo.admin === "superadmin") {
+        await sock.sendMessage(jid, {
+          text: "❌ Cannot modify the group owner."
+        }, { quoted: msg });
+
         return true;
       }
 
@@ -120,16 +152,19 @@ export async function handleGroupCommand(
 
     case "mute":
     case "unmute": {
-      if (!["admin", "superadmin"].includes(botInfo?.admin)) {
+      if (!isAdmin(botInfo)) {
         await sock.sendMessage(jid, {
           text: "❌ Bot must be an admin."
-        });
+        }, { quoted: msg });
+
         return true;
       }
 
       await sock.groupSettingUpdate(
         jid,
-        command === "mute" ? "announcement" : "not_announcement"
+        command === "mute"
+          ? "announcement"
+          : "not_announcement"
       );
 
       await sock.sendMessage(jid, {
