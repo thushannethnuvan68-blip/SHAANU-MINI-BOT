@@ -1,6 +1,7 @@
+
 {
   "name": "shaanu-mini-bot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "SHAANU MINI WHATSAPP BOT",
   "type": "module",
   "main": "index.js",
@@ -9,6 +10,7 @@
   },
   "dependencies": {
     "@whiskeysockets/baileys": "latest",
-    "pino": "latest"
+    "pino": "latest",
+    "qrcode-terminal": "^0.12.0"
   }
 }
