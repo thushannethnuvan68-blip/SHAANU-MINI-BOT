@@ -3,7 +3,7 @@ export const config = {
   botName: "SHAANU MINI BOT",
   prefix: ".",
   ownerNumber: "94754072466",
-  version: "1.0.0",
+  version: "2.0.0",
   mode: "public",
   language: "si"
 };
