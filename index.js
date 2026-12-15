@@ -1,17 +1,22 @@
 
-import { handleGroupCommand } from "./commands/group.js";
-
-import { getMenu } from "./commands/menu.js";
-
 import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason
 } from "@whiskeysockets/baileys";
 
 import pino from "pino";
+import qrcode from "qrcode-terminal";
 
-const BOT_NAME = "VENOM MINI BOT";
-const PREFIX = ".";
+import config, { settings } from "./config.js";
+import { handleGroupCommand, handleGroupModeration } from "./commands/group.js";
+import { getMenu } from "./commands/menu.js";
+
+const BOT_NAME = config.botName;
+const PREFIX = config.prefix;
+
+const logger = pino({ level: "silent" });
+
+let reconnecting = false;
 
 async function startBot() {
   const { state, saveCreds } =
@@ -19,28 +24,45 @@ async function startBot() {
 
   const sock = makeWASocket({
     auth: state,
-    logger: pino({ level: "silent" }),
-    printQRInTerminal: true,
+    logger,
     markOnlineOnConnect: false
   });
 
   sock.ev.on("creds.update", saveCreds);
 
-  sock.ev.on("connection.update", (update) => {
-    const { connection, lastDisconnect } = update;
+  sock.ev.on("connection.update", async (update) => {
+    const { connection, lastDisconnect, qr } = update;
+
+    if (qr) {
+      console.log("Scan this QR with WhatsApp:");
+      qrcode.generate(qr, { small: true });
+    }
 
     if (connection === "open") {
-      console.log("VENOM MINI BOT CONNECTED!");
+      reconnecting = false;
+      console.log(`✅ ${BOT_NAME} CONNECTED!`);
     }
 
     if (connection === "close") {
       const statusCode =
         lastDisconnect?.error?.output?.statusCode;
 
-      if (statusCode !== DisconnectReason.loggedOut) {
-        console.log("Connection closed. Restart required.");
-      } else {
-        console.log("WhatsApp logged out. Re-link required.");
+      console.log("Connection closed:", statusCode);
+
+      if (statusCode === DisconnectReason.loggedOut) {
+        console.log("❌ WhatsApp logged out. Scan a new QR.");
+        return;
+      }
+
+      if (!reconnecting) {
+        reconnecting = true;
+
+        console.log("🔄 Reconnecting...");
+
+        setTimeout(() => {
+          reconnecting = false;
+          startBot().catch(console.error);
+        }, 3000);
       }
     }
   });
@@ -64,57 +86,79 @@ async function startBot() {
 
       const body = message.trim();
 
+      if (jid.endsWith("@g.us")) {
+        try {
+          const blocked = await handleGroupModeration(
+            sock,
+            msg,
+            body
+          );
+
+          if (blocked) continue;
+        } catch (error) {
+          console.error("Moderation error:", error);
+        }
+      }
+
       if (!body.startsWith(PREFIX)) continue;
 
-      const args = body.slice(1).trim().split(/\s+/);
+      const args = body.slice(PREFIX.length)
+        .trim().split(/\s+/);
+
       const command = args.shift()?.toLowerCase();
+
+      if (!command) continue;
 
       try {
         switch (command) {
-          
-case "menu":
-case "help": {
-  await sock.sendMessage(jid, {
-    text: getMenu()
-  }, { quoted: msg });
-  break;
-}
-
-          case "ping": {
+          case "menu":
+          case "help":
             await sock.sendMessage(jid, {
-              text: "🏓 VENOM MINI BOT is responding!"
+              text: getMenu()
             }, { quoted: msg });
             break;
-          }
 
-          case "alive": {
+          case "ping":
             await sock.sendMessage(jid, {
-              text: `🐍 ${BOT_NAME} IS ONLINE!`
+              text: "🏓 SHAANU MINI BOT is responding!"
             }, { quoted: msg });
             break;
+
+          case "alive":
+            await sock.sendMessage(jid, {
+              text: `🐍 ${BOT_NAME} IS ONLINE!\nVersion: ${config.version}`
+            }, { quoted: msg });
+            break;
+
+          case "owner":
+            await sock.sendMessage(jid, {
+              text: `👑 BOT OWNER\n\n📞 ${config.ownerNumber}`
+            }, { quoted: msg });
+            break;
+
+          default: {
+            if (settings.groupCommands) {
+              const handled = await handleGroupCommand(
+                sock,
+                msg,
+                command,
+                args
+              );
+
+              if (handled) break;
+            }
+
+            await sock.sendMessage(jid, {
+              text: "❌ Unknown command. Type .menu"
+            }, { quoted: msg });
           }
-
-          
-default: {
-  const handled = await handleGroupCommand(
-    sock,
-    msg,
-    command,
-    args
-  );
-
-  if (!handled) {
-    await sock.sendMessage(jid, {
-      text: "❌ Unknown command. Type .menu"
-    }, { quoted: msg });
-  }
-
-  break;
-}
-
         }
       } catch (error) {
-        console.error("Command error:", error);
+        console.error(`Command error (${command}):`, error);
+
+        await sock.sendMessage(jid, {
+          text: "❌ Command failed. Please try again."
+        }, { quoted: msg }).catch(() => {});
       }
     }
   });
