@@ -1,2 +1,2 @@
 # Shaanu-MINI-BOT
-Shaanu MINI WHATSAPP BOT 
+Shaanu MINI BOT 
