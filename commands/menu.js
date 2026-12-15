@@ -2,47 +2,36 @@
 export function getMenu() {
   return `
 ╭━━━━━━━━━━━━━━━━━━╮
-      🐍 SHAANU MINI BOT
+    🐍 SHAANU MINI BOT
 ╰━━━━━━━━━━━━━━━━━━╯
 
 👑 GROUP MANAGER
-➤ .kick
-➤ .add
-➤ .promote
-➤ .demote
-➤ .mute
-➤ .unmute
 ➤ .tagall
 ➤ .hidetag
+➤ .grouplink
+➤ .kick @user
+➤ .promote @user
+➤ .demote @user
+➤ .add 947xxxxxxxx
+➤ .mute
+➤ .unmute
+➤ .setname Name
+➤ .setdesc Description
+
+🛡️ GROUP PROTECTION
 ➤ .antilink on/off
 ➤ .antibadword on/off
-➤ .grouplink
-➤ .warning
+➤ .warning @user
 
-🛡️ PROTECTION
-➤ .gapprove on/off
-➤ .protection on/off
-
-📥 DOWNLOAD
-➤ .song
-➤ .video
-➤ .tiktok
-➤ .fb
-➤ .insta
-➤ .yta
-➤ .ytv
-
-📱 STATUS
-➤ .savestatus
-➤ .statusdownload
-
-⚙️ BOT INFO
+⚙️ BOT INFORMATION
+➤ .menu
 ➤ .ping
 ➤ .alive
 ➤ .owner
 
 ╭━━━━━━━━━━━━━━━━━━╮
-       SHAANU MINI BOT
+     SHAANU MINI BOT
+       Version 2.0.0
 ╰━━━━━━━━━━━━━━━━━━╯
 `;
 }
