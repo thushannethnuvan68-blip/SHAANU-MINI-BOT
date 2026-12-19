@@ -8,7 +8,7 @@ import pino from "pino";
 import qrcode from "qrcode-terminal";
 
 import config, { settings } from "./config.js";
-import { handleGroupCommand, handleGroupModeration } from "./commands/group.js";
+import { handleGroupModeration } from "./commands/group.js";
 import { getMenu } from "./commands/menu.js";
 
 const BOT_NAME = config.botName;
@@ -31,17 +31,22 @@ async function startBot() {
   sock.ev.on("creds.update", saveCreds);
 
   // WhatsApp Pairing Code
-  const pairingNumber = process.env.PAIRING_NUMBER?.replace(/\D/g, "");
+  const pairingNumber =
+    process.env.PAIRING_NUMBER?.replace(/\D/g, "");
 
   if (!state.creds.registered && pairingNumber) {
     setTimeout(async () => {
       try {
-        const code = await sock.requestPairingCode(pairingNumber);
+        const code = await sock.requestPairingCode(
+          pairingNumber
+        );
+
         console.log("\n================================");
         console.log(" SHAANU MINI BOT PAIRING CODE");
         console.log("================================");
         console.log("PAIRING CODE:", code);
         console.log("================================\n");
+
       } catch (error) {
         console.error("Pairing Code Error:", error);
       }
@@ -104,6 +109,7 @@ async function startBot() {
 
       const body = message.trim();
 
+      // Group Moderation
       if (jid.endsWith("@g.us")) {
         try {
           const blocked = await handleGroupModeration(
@@ -113,6 +119,7 @@ async function startBot() {
           );
 
           if (blocked) continue;
+
         } catch (error) {
           console.error("Moderation error:", error);
         }
@@ -129,6 +136,7 @@ async function startBot() {
 
       try {
         switch (command) {
+
           case "menu":
           case "help":
             await sock.sendMessage(jid, {
@@ -154,23 +162,12 @@ async function startBot() {
             }, { quoted: msg });
             break;
 
-          default: {
-            if (settings.groupCommands) {
-              const handled = await handleGroupCommand(
-                sock,
-                msg,
-                command,
-                args
-              );
-
-              if (handled) break;
-            }
-
+          default:
             await sock.sendMessage(jid, {
               text: "❌ Unknown command. Type .menu"
             }, { quoted: msg });
-          }
         }
+
       } catch (error) {
         console.error(`Command error (${command}):`, error);
 
