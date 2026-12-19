@@ -30,10 +30,28 @@ async function startBot() {
 
   sock.ev.on("creds.update", saveCreds);
 
+  // WhatsApp Pairing Code
+  const pairingNumber = process.env.PAIRING_NUMBER?.replace(/\D/g, "");
+
+  if (!state.creds.registered && pairingNumber) {
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(pairingNumber);
+        console.log("\n================================");
+        console.log(" SHAANU MINI BOT PAIRING CODE");
+        console.log("================================");
+        console.log("PAIRING CODE:", code);
+        console.log("================================\n");
+      } catch (error) {
+        console.error("Pairing Code Error:", error);
+      }
+    }, 3000);
+  }
+
   sock.ev.on("connection.update", async (update) => {
     const { connection, lastDisconnect, qr } = update;
 
-    if (qr) {
+    if (qr && !pairingNumber) {
       console.log("Scan this QR with WhatsApp:");
       qrcode.generate(qr, { small: true });
     }
